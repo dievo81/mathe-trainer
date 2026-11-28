@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mathe-Trainer – 3. Klasse</title>
+  <style>
+    :root {
+      --bg: #f0f6ff;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #fef9c3 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      font-size: 1.65rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .stats-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #fef3c7;
+      border: 2px solid #fcd34d;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      color: #92400e;
+      font-size: 1.05rem;
+    }
+
+    .controls {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .new-btn {
+      background: #0ea5e9;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .new-btn:hover {
+      background: #0284c7;
+    }
+
+    .new-btn:active {
+      transform: scale(0.98);
+    }
+
+    .progress-wrap {
+      background: #e2e8f0;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      transition: width 0.3s ease;
+    }
+
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .task-card {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .task-card.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .task-card.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .task-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .tip-btn {
+      background: none;
+      border: 1px dashed var(--muted);
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tip-btn:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .equation-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .equation-text {
+      min-width: 145px;
+    }
+
+    input[type="number"] {
+      width: 105px;
+      padding: 8px 12px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .status-icon {
+      font-size: 1.4rem;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .feedback-text {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .task-card.correct .feedback-text {
+      color: #15803d;
+    }
+
+    .task-card.wrong .feedback-text {
+      color: #b91c1c;
+    }
+
+    .tip-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #fefce8;
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #713f12;
+    }
+
+    .tip-box.visible {
+      display: block;
+    }
+
+    .actions-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--card);
+      padding: 18px 24px;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .check-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .check-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .check-btn:active {
+      transform: scale(0.98);
+    }
+
+    .summary-msg {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    footer.offline-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    canvas#confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @media (max-width: 480px) {
+      .tasks-grid {
+        grid-template-columns: 1fr;
+      }
+      .equation-text {
+        min-width: 120px;
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>🧮 Mathe-Trainer – 3. Klasse</h1>
+        <p>Rechne die 8 Aufgaben aus und klicke auf „Ergebnisse prüfen“.</p>
+      </div>
+      <div class="stats-badge" title="Gesammelte Sterne">
+        <span>⭐ Sterne: <span id="starCount">0</span></span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="filter-group" role="group" aria-label="Aufgabenart wählen">
+        <button class="tab-btn active" data-mode="mix">Alles gemischt</button>
+        <button class="tab-btn" data-mode="addsub">Plus &amp; Minus bis 1.000</button>
+        <button class="tab-btn" data-mode="muldiv">Kleines 1×1 &amp; Teilen</button>
+      </div>
+      <button class="new-btn" id="newRoundBtn" type="button">🔄 Neue Aufgaben</button>
+    </div>
+
+    <div class="progress-wrap" title="Fortschritt dieser Runde">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <main class="tasks-grid" id="tasksGrid"></main>
+
+    <div class="actions-footer">
+      <button class="check-btn" id="checkAllBtn" type="button">✅ Ergebnisse prüfen</button>
+      <div class="summary-msg" id="summaryMsg">Viel Erfolg beim Rechnen!</div>
+    </div>
+
+    <footer class="offline-note">
+      Lokale Übungsdatei · Funktioniert komplett offline in jedem Browser · Beliebig oft wiederholbar
+    </footer>
+  </div>
+
+  <script>
+    const TASKS_PER_ROUND = 8;
+    let currentMode = 'mix';
+    let tasks = [];
+    let totalStars = 0;
+
+    const tasksGrid = document.getElementById('tasksGrid');
+    const summaryMsg = document.getElementById('summaryMsg');
+    const progressBar = document.getElementById('progressBar');
+    const starCountEl = document.getElementById('starCount');
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateAddition() {
+      const a = randInt(12, 75) * 10 + randInt(0, 9);
+      const b = randInt(2, 24) * 10 + randInt(1, 9);
+      const hundredsA = Math.floor(a / 100) * 100;
+      const restA = a - hundredsA;
+      const hundredsB = Math.floor(b / 100) * 100;
+      const restB = b - hundredsB;
+      return {
+        tag: 'Plus bis 1.000',
+        text: `${a} + ${b} =`,
+        answer: a + b,
+        tip: `Rechne schrittweise: Erst die Hunderter (${hundredsA} + ${hundredsB} = ${hundredsA + hundredsB}), dann den Rest (${restA} + ${restB} = ${restA + restB}).`,
+        scored: false
+      };
+    }
+
+    function generateSubtraction() {
+      const b = randInt(3, 35) * 10 + randInt(1, 8);
+      const result = randInt(12, 62) * 10 + randInt(1, 9);
+      const a = b + result;
+      const tensB = Math.floor(b / 10) * 10;
+      const onesB = b % 10;
+      return {
+        tag: 'Minus bis 1.000',
+        text: `${a} − ${b} =`,
+        answer: result,
+        tip: `Ziehe erst ${tensB} ab (${a} − ${tensB} = ${a - tensB}) und danach noch ${onesB}.`,
+        scored: false
+      };
+    }
+
+    function generateMultiplication() {
+      const a = randInt(2, 10);
+      const b = randInt(2, 10);
+      return {
+        tag: 'Kleines 1×1',
+        text: `${a} · ${b} =`,
+        answer: a * b,
+        tip: `Denke an eine Nachbaraufgabe, z. B. ${a} · ${b - 1} = ${a * (b - 1)}, und rechne noch einmal + ${a} dazu.`,
+        scored: false
+      };
+    }
+
+    function generateDivision() {
+      const divisor = randInt(2, 10);
+      const quotient = randInt(2, 10);
+      const dividend = divisor * quotient;
+      return {
+        tag: 'Geteilt (1×1)',
+        text: `${dividend} : ${divisor} =`,
+        answer: quotient,
+        tip: `Umkehraufgabe: Wie oft passt die ${divisor} in die ${dividend}? (? · ${divisor} = ${dividend})`,
+        scored: false
+      };
+    }
+
+    function createTask(mode) {
+      if (mode === 'addsub') {
+        return Math.random() < 0.5 ? generateAddition() : generateSubtraction();
+      }
+      if (mode === 'muldiv') {
+        return Math.random() < 0.5 ? generateMultiplication() : generateDivision();
+      }
+      const generators = [
+        generateAddition,
+        generateSubtraction,
+        generateMultiplication,
+        generateDivision
+      ];
+      const pick = generators[randInt(0, generators.length - 1)];
+      return pick();
+    }
+
+    function startNewRound() {
+      tasks = [];
+      for (let i = 0; i < TASKS_PER_ROUND; i++) {
+        tasks.push(createTask(currentMode));
+      }
+      renderTasks();
+      progressBar.style.width = '0%';
+      summaryMsg.textContent = 'Viel Erfolg beim Rechnen!';
+    }
+
+    function renderTasks() {
+      tasksGrid.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.id = `card-${index}`;
+
+        card.innerHTML = `
+          <div class="task-top">
+            <span class="task-tag">${task.tag}</span>
+            <button class="tip-btn" type="button" data-tip="${index}">💡 Tipp</button>
+          </div>
+          <div class="equation-row">
+            <span class="equation-text">${task.text}</span>
+            <input type="number" inputmode="numeric" id="input-${index}" aria-label="Ergebnis für ${task.text}" />
+            <span class="status-icon" id="icon-${index}"></span>
+          </div>
+          <div class="feedback-text" id="feedback-${index}"></div>
+          <div class="tip-box" id="tip-${index}">${task.tip}</div>
+        `;
+
+        tasksGrid.appendChild(card);
+
+        const input = card.querySelector('input');
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            checkSingleTask(index);
+            const nextInput = document.getElementById(`input-${index + 1}`);
+            if (nextInput) {
+              nextInput.focus();
+            } else {
+              checkAllTasks();
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll('.tip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = btn.getAttribute('data-tip');
+          const tipBox = document.getElementById(`tip-${idx}`);
+          tipBox.classList.toggle('visible');
+        });
+      });
+
+      const firstInput = document.getElementById('input-0');
+      if (firstInput) firstInput.focus();
+    }
+
+    function checkSingleTask(index) {
+      const task = tasks[index];
+      const card = document.getElementById(`card-${index}`);
+      const input = document.getElementById(`input-${index}`);
+      const icon = document.getElementById(`icon-${index}`);
+      const feedback = document.getElementById(`feedback-${index}`);
+
+      const rawVal = input.value.trim();
+      if (rawVal === '') {
+        card.classList.remove('correct', 'wrong');
+        icon.textContent = '';
+        feedback.textContent = 'Bitte trage erst eine Zahl ein.';
+        return false;
+      }
+
+      const userVal = Number(rawVal);
+      if (userVal === task.answer) {
+        card.classList.remove('wrong');
+        card.classList.add('correct');
+        icon.textContent = '🎉';
+        feedback.textContent = 'Super, das stimmt!';
+        if (!task.scored) {
+          task.scored = true;
+          totalStars += 1;
+          starCountEl.textContent = totalStars;
+        }
+        updateProgress();
+        return true;
+      } else {
+        card.classList.remove('correct');
+        card.classList.add('wrong');
+        icon.textContent = '🤔';
+        feedback.textContent = `Noch nicht ganz – probier es nochmal oder nutze den Tipp!`;
+        updateProgress();
+        return false;
+      }
+    }
+
+    function updateProgress() {
+      const correctCount = tasks.filter((_, i) =>
+        document.getElementById(`card-${i}`).classList.contains('correct')
+      ).length;
+      const pct = Math.round((correctCount / TASKS_PER_ROUND) * 100);
+      progressBar.style.width = `${pct}%`;
+      return correctCount;
+    }
+
+    function checkAllTasks() {
+      let correctCount = 0;
+      for (let i = 0; i < TASKS_PER_ROUND; i++) {
+        if (checkSingleTask(i)) {
+          correctCount++;
+        }
+      }
+
+      if (correctCount === TASKS_PER_ROUND) {
+        summaryMsg.textContent = '🏆 Fantastisch! Alle 8 Aufgaben richtig gelöst!';
+        launchConfetti();
+      } else {
+        summaryMsg.textContent = `Du hast ${correctCount} von ${TASKS_PER_ROUND} Aufgaben richtig. Schau dir die markierten noch einmal an!`;
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.getAttribute('data-mode');
+        startNewRound();
+      });
+    });
+
+    document.getElementById('newRoundBtn').addEventListener('click', startNewRound);
+    document.getElementById('checkAllBtn').addEventListener('click', checkAllTasks);
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#2563eb', '#16a34a', '#f59e0b', '#ec4899', '#8b5cf6'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        size: randInt(6, 11),
+        color: colors[randInt(0, colors.length - 1)],
+        speedY: Math.random() * 3 + 2,
+        speedX: Math.random() * 2 - 1,
+        rot: Math.random() * 360
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rot += 4;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 140) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    startNewRound();
+  </script>
+</body>
+</html>
